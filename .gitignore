@@ -1,16 +1,27 @@
+# Node
+node_modules/
+backend/node_modules/
+
+# Environment files
+.env
+.env*
+backend/.env
+!.env.example
+!backend/.env.example
+
 # Flutter and Dart
+build/
 .dart_tool/
 .flutter-plugins
 .flutter-plugins-dependencies
 .packages
 .pub/
 .pub-cache/
-build/
 coverage/
-pubspec.lock
 
 # Android
 android/.gradle/
+android/.kotlin/
 android/local.properties
 android/key.properties
 android/app/google-services.json
@@ -26,7 +37,14 @@ ios/Runner/GoogleService-Info.plist
 .vscode/
 *.iml
 
-# Misc
+# Operating system files
+.DS_Store
+Thumbs.db
+
+# Logs
+logs/
 *.log
-.env
-backend/.env
+
+# Temporary output artifacts
+*.err.txt
+*.out.txt
