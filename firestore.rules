@@ -1,0 +1,79 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function currentUser() {
+      return get(/databases/$(database)/documents/users/$(request.auth.uid)).data;
+    }
+
+    function isAdmin() {
+      return signedIn() && currentUser().role == 'admin';
+    }
+
+    function isOwner(userId) {
+      return signedIn() && request.auth.uid == userId;
+    }
+
+    function participantInChat(roomId) {
+      return signedIn()
+        && request.auth.uid in get(/databases/$(database)/documents/chats/$(roomId)).data.participantIds;
+    }
+
+    match /users/{userId} {
+      allow read: if signedIn();
+      allow create: if isOwner(userId);
+      allow update: if isAdmin()
+        || (
+          isOwner(userId)
+          && request.resource.data.role == resource.data.role
+          && request.resource.data.email == resource.data.email
+        );
+      allow delete: if isAdmin();
+    }
+
+    match /devices/{deviceId} {
+      allow read: if signedIn();
+      allow write: if isAdmin();
+    }
+
+    match /health_logs/{logId} {
+      allow read: if signedIn();
+      allow write: if isAdmin();
+    }
+
+    match /alerts/{alertId} {
+      allow read: if signedIn();
+      allow write: if isAdmin();
+    }
+
+    match /doctor_patients/{mappingId} {
+      allow read: if signedIn()
+        && (
+          isAdmin()
+          || request.auth.uid == resource.data.doctorId
+          || request.auth.uid == resource.data.patientId
+        );
+      allow write: if isAdmin();
+    }
+
+    match /logs/{logId} {
+      allow read: if signedIn();
+      allow write: if isAdmin();
+    }
+
+    match /chats/{roomId} {
+      allow read, update: if participantInChat(roomId) || isAdmin();
+      allow create: if signedIn();
+      allow delete: if isAdmin();
+
+      match /messages/{messageId} {
+        allow read: if participantInChat(roomId) || isAdmin();
+        allow create: if participantInChat(roomId) || isAdmin();
+        allow update, delete: if isAdmin();
+      }
+    }
+  }
+}
